@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Family Hub — To-Do</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2E7D5B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="css/hub.css?v=2026-12-08-familycopy">
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebarMobile()"></div>
+<div id="auth-screen">
+  <div class="setup-card">
+    <h1>Family Hub</h1>
+    <p>Sign in with the family email and password to open tasks, meals, and the calendar. This device stays signed in until you sign out in Settings.</p>
+    <form id="auth-form" onsubmit="authSignIn();return false;">
+      <div class="form-group"><label for="auth-email">Family email</label><input id="auth-email" type="email" autocomplete="username" required placeholder="family@email.com"></div>
+      <div class="form-group"><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters"></div>
+      <div class="auth-actions">
+        <button type="submit" class="btn btn-primary" style="width:100%">Sign in</button>
+        <button type="button" class="btn btn-ghost" id="auth-create-btn" style="width:100%;display:none" onclick="authCreate()">Create family account</button>
+        <button type="button" class="auth-alt" onclick="authResetPassword()">Forgot password?</button>
+      </div>
+    </form>
+    <div id="auth-msg" style="margin-top:12px;min-height:20px;text-align:center;font-size:.82rem;color:var(--text3)">Checking sign-in…</div>
+  </div>
+</div>
+<div id="setup-screen" style="display:none">
+  <div class="setup-card">
+    <h1>Family Hub</h1>
+    <p>Your family's command center.</p>
+    <div class="step-label">Family Members (up to 9)</div>
+    <div id="member-list-setup" style="display:flex;flex-wrap:wrap;gap:8px;min-height:20px;margin:10px 0"></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input id="new-member-name" type="text" maxlength="24" placeholder="Name (e.g. Mom, Dad, Emma…)" style="flex:1;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.95rem;font-family:inherit;outline:none">
+      <button type="button" onclick="setupDoAdd()" style="padding:11px 18px;background:var(--surface3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.88rem;font-family:inherit;font-weight:600;cursor:pointer;white-space:nowrap">+ Add</button>
+    </div>
+    <div class="divider"></div>
+    <div class="step-label">Google Calendar (Optional)</div>
+    <div class="form-group"><input type="text" id="setup-gcal-key" placeholder="Google Calendar API Key"></div>
+    <div class="form-group"><input type="text" id="setup-gcal-id" placeholder="Calendar ID (e.g. family@group.calendar.google.com)"></div>
+    <div class="divider"></div>
+    <button type="button" onclick="setupDoLaunch()" style="display:block;width:100%;padding:14px;background:linear-gradient(135deg,#1a7fe8,#1260c0);color:#fff;border:none;border-radius:10px;font-size:1rem;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(46,125,91,.4)">Launch Family Hub →</button>
+    <div id="setup-msg" style="margin-top:10px;min-height:20px;text-align:center;font-size:.82rem"></div>
+  </div>
+</div>
+<div id="app" style="display:none">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div class="brand-text"><div class="app-name">Family Hub</div><div class="app-sub">To-Do &amp; Calendar</div></div>
+      <button class="theme-toggle-btn" onclick="toggleFullscreen()" id="fs-btn" title="Toggle fullscreen">⤢</button>
+      <button class="theme-toggle-btn rail-toggle" onclick="toggleRail(event)" title="Expand menu" aria-label="Expand menu"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5M13 17l5-5-5-5"/></svg></button>
+    </div>
+    <div class="family-list">
+      <div class="family-list-label">Members</div>
+      <button class="member-btn active" data-member="family" onclick="selectMember('family',this)">
+        <span class="m-avatar" style="background:rgba(46,125,91,.18);color:#2E7D5B;font-size:1rem">🏠</span>
+        <span>All Family</span>
+        <span class="m-count" id="count-family">0</span>
+      </button>
+      <div id="sidebar-members"></div>
+    </div>
+    <div class="lists-section">
+      <div class="lists-section-header">
+        <span class="lists-section-label">My Lists</span>
+        <button class="add-list-btn" onclick="openAddList()" title="Create new list">+</button>
+      </div>
+      <div id="sidebar-lists"></div>
+    </div>
+    <div class="sidebar-section">
+      <button class="nav-btn" id="nav-glance" onclick="showGlance()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" id="nav-overview" onclick="navTo('overview')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Family
+      </button>
+      <button class="nav-btn" id="nav-alltasks" onclick="openAllTasks()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>
+        All Tasks
+      </button>
+      <button class="nav-btn" id="nav-calendar" onclick="openCalendar('events')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Calendar
+      </button>
+      <button class="nav-btn" id="nav-meals" onclick="navTo('meals')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 2v20M4 2v6a3 3 0 006 0V2"/><path d="M18 22V2c-2.5 1.5-4 4-4 8s1.5 4 4 4"/></svg>
+        Meal Plan
+      </button>
+      <button class="nav-btn" id="nav-groceries" onclick="navTo('groceries')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 001.6 1.3h8.6a1.6 1.6 0 001.6-1.2l1.6-7.3H6"/></svg>
+        Groceries
+      </button>
+      <button class="nav-btn" id="nav-links" onclick="navTo('links')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        Family Links
+      </button>
+      <button class="nav-btn" id="nav-import" onclick="navTo('import')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import Tasks
+      </button>
+      <button class="nav-btn" id="nav-settings" onclick="navTo('settings')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+    <div class="sync-status">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-text">Connecting...</span>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="member-color-bar" id="topbar-color" style="background:var(--accent)"></div>
+      <h2 id="topbar-title">All Family</h2>
+      <div class="cal-kind cal-switch" id="cal-switch" role="group" aria-label="Which calendar" hidden><button data-k="events" onclick="setCalKind('events')">📅 Events</button><button data-k="todos" onclick="setCalKind('todos')">✅ To-dos</button><button data-k="all" onclick="setCalKind('all')">🗂 All</button></div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openMassUpdate()">⚡ Mass Update</button>
+        <button class="btn btn-ghost btn-sm" onclick="navTo('import')">⬆ Import</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddTask()">+ Add Task</button>
+      </div>
+    </div>
+    <div class="view-tabs" id="view-tabs" style="display:none">
+      <button class="view-tab active" onclick="setMemberView('myday',this)">My Day</button>
+      <button class="view-tab" onclick="setMemberView('late',this)" id="tab-late">Late Tasks</button>
+      <button class="view-tab" onclick="setMemberView('important',this)">Important</button>
+      <button class="view-tab" onclick="setMemberView('planned',this)">Planned</button>
+      <button class="view-tab" onclick="setMemberView('all',this)">All Tasks</button>
+      <button class="view-tab" onclick="setMemberView('completed',this)">Completed</button>
+      <button class="view-tab" onclick="setMemberView('links',this)">🔗 Links</button>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <h3 id="task-modal-title">Add Task</h3>
+    <div class="form-group"><label>Task Title</label><input type="text" id="t-title" placeholder="What needs to be done?"></div>
+    <div class="form-group"><label>Notes</label><textarea id="t-notes" rows="2" placeholder="Add a note…"></textarea></div>
+    <div class="row-2">
+      <div class="form-group"><label>Assigned To</label><select id="t-member"></select></div>
+      <div class="form-group"><label>Priority</label>
+        <select id="t-priority"><option value="none">None</option><option value="low">🟢 Low</option><option value="medium">🟡 Medium</option><option value="high">🔴 High</option></select>
+      </div>
+    </div>
+    <div class="row-2" id="t-dur-row">
+      <div class="form-group"><label id="t-duration-lbl">Duration</label>
+        <select id="t-duration"><option value="">— None —</option><option value="5m">5 minutes</option><option value="10m">10 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="45m">45 minutes</option><option value="1h">1 hour</option><option value="90m">1½ hours</option><option value="2h">2 hours</option><option value="3h">3 hours</option><option value="4h">4 hours</option><option value="6h">6 hours</option></select>
+      </div>
+      <div class="form-group"><label>Start On</label>
+        <select id="t-starton"><option value="">— None —</option><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option></select>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="form-group"><label id="t-due-lbl">Due Date</label><input type="date" id="t-due"></div>
+      <div class="form-group"><label id="t-time-lbl">Due Time</label><input type="time" id="t-time"></div>
+    </div>
+    <div class="row-2" id="t-end-row" style="display:none">
+      <div class="form-group"><label>End Date</label><input type="date" id="t-end-date"></div>
+      <div class="form-group"><label>End Time</label><input type="time" id="t-end-time"></div>
+    </div>
+    <label class="t-allday" id="t-allday-wrap" style="display:none"><input type="checkbox" id="t-allday" onchange="evAllDayToggle()"> All-day event</label>
+    <div class="row-2">
+      <div class="form-group"><label>List</label><select id="t-list-sel"><option value="">No list</option></select></div>
+      <div class="form-group"><label>Status</label>
+        <select id="t-status"><option value="notstarted">Not Started</option><option value="inprogress">In Progress</option><option value="complete">Complete</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Repeats</label>
+      <select id="t-recur" onchange="updateRotateVisibility()"><option value="">Does not repeat</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select>
+    </div>
+    <div class="form-group"><label for="t-kind">Type</label><select id="t-kind" onchange="taskKindHint()"><option value="">Auto — decide from the title</option><option value="event">📅 Event (no checkbox)</option><option value="school">📚 School to-do</option><option value="chore">🧹 Chore to-do</option><option value="todo">✅ Other to-do</option></select><div class="kind-hint" id="t-kind-hint"></div></div>
+    <div class="form-group" id="t-rotate-wrap" style="display:none"><label>Chore rotation (optional)</label><div class="rot-chips" id="t-rotate"></div><div class="rot-hint">Tap people in order. Each time it's checked off, the next one is assigned to the next person.</div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+<!-- LIST MODAL -->
+<div class="modal-overlay" id="list-modal">
+  <div class="modal" style="max-width:400px">
+    <h3 id="list-modal-title">Create List</h3>
+    <div class="form-group"><label>List Name</label><input type="text" id="l-name" placeholder="e.g. Grocery List…" maxlength="40"></div>
+    <div class="form-group"><label>Icon</label><div class="avatar-emoji-grid" id="list-emoji-grid"></div></div>
+    <div class="form-group"><label>Color</label><div style="display:flex;gap:8px;flex-wrap:wrap" id="list-color-grid"></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('list-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveList()">Save List</button>
+    </div>
+  </div>
+</div>
+<!-- MEMBER MODAL -->
+<div class="modal-overlay" id="member-modal">
+  <div class="modal" style="max-width:420px">
+    <h3 id="member-modal-title">Edit Member</h3>
+    <div class="avatar-picker">
+      <div class="avatar-preview" id="av-preview" onclick="document.getElementById('av-upload').click()">😊</div>
+      <div style="flex:1">
+        <label style="display:block;font-size:.82rem;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Profile Photo</label>
+        <input type="file" id="av-upload" class="avatar-upload-input" accept="image/*" onchange="handleAvatarUpload(event)">
+        <div style="font-size:.78rem;color:var(--text3);margin-bottom:10px">Upload a photo or pick an emoji</div>
+        <div class="avatar-emoji-grid" id="member-emoji-grid"></div>
+      </div>
+    </div>
+    <div class="form-group"><label>Name</label><input type="text" id="av-name" maxlength="24"></div>
+    <div class="form-group"><label>Color</label><div style="display:flex;gap:8px;flex-wrap:wrap" id="member-color-grid"></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('member-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+<!-- LINK MODAL -->
+<div class="modal-overlay" id="link-modal">
+  <div class="modal" style="max-width:420px">
+    <h3 id="link-modal-title">Add Link</h3>
+    <div class="form-group"><label>Name</label><input type="text" id="lk-name" placeholder="e.g. Gmail, YouTube, School Portal…" maxlength="40"></div>
+    <div class="form-group"><label>Web Address (URL)</label><input type="url" id="lk-url" placeholder="https://mail.google.com"></div>
+    <div class="form-group"><label>Icon (used if the site's own icon can't be found)</label><div class="avatar-emoji-grid" id="link-emoji-grid"></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('link-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLink()">Save Link</button>
+    </div>
+  </div>
+</div>
+<div class="glance" id="glance" aria-hidden="true"></div>
+<input type="file" id="gl-fridge-file" accept="image/*" capture="environment" hidden>
+<div class="toast-container" id="toasts"></div>
+<div class="vkb" id="vkb" aria-hidden="true"></div>
+<script>const HUB_BUILD='2026-12-08-familycopy';</script>
+<script src="js/core.js?v=2026-12-08-familycopy"></script>
+<script src="js/tasks.js?v=2026-12-08-familycopy"></script>
+<script src="js/church.js?v=2026-12-08-familycopy"></script>
+<script src="js/calendar.js?v=2026-12-08-familycopy"></script>
+<script src="js/settings.js?v=2026-12-08-familycopy"></script>
+<script src="js/workouts.js?v=2026-12-08-familycopy"></script>
+<script src="js/input.js?v=2026-12-08-familycopy"></script>
+<script src="js/glance.js?v=2026-12-08-familycopy"></script>
+<script src="js/groceries-meals.js?v=2026-12-08-familycopy"></script>
+<script src="js/smart.js?v=2026-12-08-familycopy"></script>
+<script src="js/push.js?v=2026-12-08-familycopy"></script>
+<script src="js/boot.js?v=2026-12-08-familycopy"></script>
+</body>
+</html>
