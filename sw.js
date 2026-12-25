@@ -1,4 +1,4 @@
-// Family Hub service worker: lets the hub open and show last-known data offline.
+// White Family Hub service worker: lets the hub open and show last-known data offline.
 // The page is always fetched fresh when online (so HUB_BUILD updates land); the cache is only a fallback.
 const SHELL='hub-shell-v2',LIBS='hub-libs-v1';
 const SCOPE=new URL('./',self.location).href;
@@ -32,5 +32,5 @@ self.addEventListener('fetch',e=>{
   }
 });
 // Phone reminders: the bot (.github/push-reminders.mjs) sends data-only Firebase Cloud Messaging pushes; show them and open the hub on tap.
-self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{};}catch(_){j={body:e.data?e.data.text():''};}const d=j.data||j.notification||j;e.waitUntil(self.registration.showNotification(d.title||'Family Hub',{body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./'}}));});
+self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{};}catch(_){j={body:e.data?e.data.text():''};}const d=j.data||j.notification||j;e.waitUntil(self.registration.showNotification(d.title||'White Family Hub',{body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./'}}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./',SCOPE).href;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{const c=cs.find(c=>c.url.startsWith(SCOPE));return c?c.focus():self.clients.openWindow(url);}));});

@@ -1,4 +1,4 @@
-// Phone reminders for the Family Hub (run by .github/workflows/gcal.yml every 10 minutes).
+// Phone reminders for the White Family Hub (run by .github/workflows/gcal.yml every 10 minutes).
 // Each phone signs up in Settings → Phone reminders, which writes push/devices/{id}. This sends Firebase Cloud Messaging
 // web pushes: time to leave before timed events, a morning list of chores due today, and new "Need now" groceries.
 // push/sent/{id} records what each device already got, so nothing repeats. Only writes under push/.
@@ -65,7 +65,7 @@ async function main() {
     const now = nowIn(dev.tz), d = now.d, msgs = [];
     const on = (t, day) => !t.completed && (t.dueDate === day || occursOnDate(t, day));
 
-    if (dev.test) msgs.push({ key: '', title: '🔔 Reminders are on', body: 'This device will get Family Hub reminders.', tag: 'test' });
+    if (dev.test) msgs.push({ key: '', title: '🔔 Reminders are on', body: 'This device will get White Family Hub reminders.', tag: 'test' });
 
     // Time to leave: timed events today, once each, from "lead" minutes before until 5 minutes after the start.
     const lead = +dev.lead || 0;

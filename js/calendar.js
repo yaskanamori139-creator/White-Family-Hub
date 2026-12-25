@@ -28,7 +28,7 @@ function renderOverview(){
   const overdue=people.filter(t=>!t.completed&&t.dueDate&&t.dueDate<today).length;
   const groc=grocNeed().length;
   const doneWeek=people.filter(t=>t.completed&&t.completedAt&&new Date(t.completedAt).getTime()>=weekAgo).length;
-  let html=`<div class="ov-head"><div><div class="ov-date">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div><h1 class="ov-greet">${ovGreeting()}, family</h1></div><button class="btn btn-ghost btn-sm" onclick="showGlance()">🖥 Glance screen</button></div>
+  let html=`<div class="ov-head"><div><div class="ov-date">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div><h1 class="ov-greet">${ovGreeting()}, White family</h1></div><button class="btn btn-ghost btn-sm" onclick="showGlance()">🖥 Glance screen</button></div>
   ${briefHtml('ov')}<div class="ov-stats">
     <div class="ov-stat"><div class="l">Due today</div><div class="n">${dueToday}</div></div>
     <div class="ov-stat"><div class="l">Overdue</div><div class="n" style="color:${overdue?'var(--accent2)':'inherit'}">${overdue}</div></div>

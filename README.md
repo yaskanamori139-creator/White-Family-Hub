@@ -1,4 +1,4 @@
-# Family Hub
+# White Family Hub
 
 Family to-dos, calendar, meals, groceries, workouts, a church-calendar layer and a Glance wall screen with the saint of the day. It's a static site (no build step) on GitHub Pages, with data in a Firebase Realtime Database. Nothing loads until someone signs in with the family email.
 

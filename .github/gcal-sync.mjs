@@ -1,4 +1,4 @@
-// Two-way Google Calendar sync for the Family Hub (run by .github/workflows/gcal.yml).
+// Two-way Google Calendar sync for the White Family Hub (run by .github/workflows/gcal.yml).
 // Google → hub: reads every calendar listed in Firebase gcal/calendars and writes gcal/events.
 // Hub → Google: copies hub events (tasks whose kind is "event") to the calendar marked "send hub events here".
 // Only writes under gcal/ in Firebase. Never changes tasks/.
@@ -53,7 +53,7 @@ const RRULE = { daily: 'RRULE:FREQ=DAILY', weekdays: 'RRULE:FREQ=WEEKLY;BYDAY=MO
 
 function toGoogle(t, tz, once) {
   const sd = t.dueDate, ed = t.endDate && t.endDate > sd ? t.endDate : sd;
-  const ev = { summary: t.title || '(No title)', description: [t.notes || '', 'Added from the Family Hub'].filter(Boolean).join('\n\n'),
+  const ev = { summary: t.title || '(No title)', description: [t.notes || '', 'Added from the White Family Hub'].filter(Boolean).join('\n\n'),
     extendedProperties: { private: { hubTask: String(t.id) } } };
   if (t.allDay || !t.dueTime) { ev.start = { date: sd }; ev.end = { date: dayAdd(ed, 1) }; }
   else {
@@ -160,7 +160,7 @@ async function main() {
   for (const [gid, e] of Object.entries(want)) {
     try {
       const body = { id: gid, status: 'confirmed', summary: e.title, start: { date: e.date }, end: { date: dayAdd(e.date, 1) }, transparency: 'transparent',
-        description: 'Church calendar (2019 Book of Common Prayer), from the Family Hub.', extendedProperties: { private: { hubChurch: e.key } } };
+        description: 'Church calendar (2019 Book of Common Prayer), from the White Family Hub.', extendedProperties: { private: { hubChurch: e.key } } };
       const sig = crypto.createHash('sha1').update(cc.id + JSON.stringify(body)).digest('hex'), p = churchPushed[gid];
       if (p && p.cal === cc.id && p.sig === sig) continue;
       if (p && p.cal !== cc.id) await api(`${CAL}/calendars/${encodeURIComponent(p.cal)}/events/${gid}`, { method: 'DELETE' }).catch(() => {});

@@ -1,7 +1,7 @@
 {
-  "name": "Family Hub",
-  "short_name": "Family Hub",
-  "description": "Our family's tasks, calendar, meals and groceries.",
+  "name": "White Family Hub",
+  "short_name": "White Family Hub",
+  "description": "The White family's tasks, calendar, meals and groceries.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
