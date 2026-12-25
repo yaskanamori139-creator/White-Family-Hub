@@ -115,6 +115,15 @@ function railInit(){
 }
 
 // ══════════════════════════════════════
+// PHONE TABS — bottom tab bar and + button on phones (css: PHONE LAYOUT)
+// ══════════════════════════════════════
+function phoneTab(k){if(k==='home'){showGlance();ptabSync();return;}if(glanceOpen())hideGlance();if(k==='calendar')openCalendar('events');else if(k==='tasks')openAllTasks();else navTo(k);ptabSync();window.scrollTo(0,0);}
+function ptabKey(){if(typeof glanceOpen==='function'&&glanceOpen())return'home';const v=state.mainView;return v==='calendar'||v==='meals'||v==='groceries'?v:'tasks';}
+function ptabSync(){const k=ptabKey();document.querySelectorAll('.ptab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function phoneAdd(){if(glanceOpen())hideGlance();openAddTask();}
+function ptabInit(){const g=document.getElementById('glance');if(g)new MutationObserver(ptabSync).observe(g,{attributes:true,attributeFilter:['class']});const sv=window.setView;if(typeof sv==='function'&&!sv._pt){window.setView=function(){const r=sv.apply(this,arguments);ptabSync();return r;};window.setView._pt=1;}ptabSync();}
+
+// ══════════════════════════════════════
 // NATURAL-LANGUAGE QUICK ADD
 // "Dentist Tue 3pm @Mom !high"  ·  "Trash out every Thursday Dad"
 // ══════════════════════════════════════

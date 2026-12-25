@@ -2,14 +2,13 @@
 // FIREBASE
 // ══════════════════════════════════════
 const FIREBASE_CONFIG = {
-  // PLACEHOLDER: paste the web app config from Firebase console → Project settings → Your apps.
-  apiKey:"YOUR_API_KEY",
-  authDomain:"YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL:"https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId:"YOUR_PROJECT_ID",
-  storageBucket:"YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId:"YOUR_SENDER_ID",
-  appId:"YOUR_APP_ID"
+  apiKey:"AIzaSyCHwCnbQPi8Ch5dlag8JHLFo32u3mAuN-w",
+  authDomain:"white-family-hub.firebaseapp.com",
+  databaseURL:"https://white-family-hub-default-rtdb.firebaseio.com",
+  projectId:"white-family-hub",
+  storageBucket:"white-family-hub.firebasestorage.app",
+  messagingSenderId:"783146479588",
+  appId:"1:783146479588:web:a2b1bbad58d7c6979861f1"
 };
 var _fbDb=null,_fbListening=false,_fbAuthWatch=false,_startedForUid=null,_bootUiReady=false;
 function getApp(){try{return firebase.apps.length?firebase.apps[0]:firebase.initializeApp(FIREBASE_CONFIG);}catch(e){console.error(e);return null;}}

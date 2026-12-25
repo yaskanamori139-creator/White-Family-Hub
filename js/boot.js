@@ -48,7 +48,7 @@ function _boot(){
     ['pointerdown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{window._downEl=e.target;},{capture:true,passive:true}));
     document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&window._downEl===o)o.classList.remove('open');}));
     vkbInit();
-    railInit();
+    railInit();ptabInit();
     glanceInit();
     document.addEventListener('fullscreenchange',()=>{updateFsIcon();if(state.mainView==='settings'&&document.getElementById('app').style.display!=='none')renderSettings();});
     document.addEventListener('webkitfullscreenchange',updateFsIcon);

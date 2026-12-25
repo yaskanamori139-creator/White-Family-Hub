@@ -6,16 +6,16 @@ This copy starts empty: no members, tasks, calendars, meals or workout data. Mem
 
 ## Setup checklist
 
-Placeholders to fill in: `FIREBASE_CONFIG` in `js/core.js`, the family email (created in step 1.4), members (setup screen on first launch), calendar IDs (Settings → Google Calendar), and the repo secrets in step 4.
+Already done: Firebase project `white-family-hub` (config is in `js/core.js`), Realtime Database, rules, Email/Password sign-in. Still to do: the family email (created in step 1.4), members (setup screen on first launch), calendar IDs (Settings → Google Calendar), and the repo secrets in step 4.
 
 **1. Firebase** ([console](https://console.firebase.google.com/))
 1. Create a project, then **Build → Realtime Database → Create database** (pick the closest region, start locked).
-2. **Authentication → Sign-in method** → enable **Email/Password**. Under **Settings → Authorized domains**, add `YOUR_GITHUB_USER.github.io`.
+2. **Authentication → Sign-in method** → enable **Email/Password**. Under **Settings → Authorized domains**, add `yaskanamori139-creator.github.io`.
 3. **Realtime Database → Rules**: paste `database.rules.json` and **Publish**. (Or `firebase deploy --only database` from a computer.)
 4. Create the family account once: **Authentication → Users → Add user**, or open the hub with `?create=1` and tap **Create family account**. Use the plain URL on every device after that.
 5. **Project settings → Your apps → Add app (Web)**, copy the config object, and paste it over the placeholders in `FIREBASE_CONFIG` at the top of `js/core.js`.
 
-**2. GitHub Pages**: push to `main`, then **Settings → Pages → Deploy from a branch → main / (root)**. The site is at `https://YOUR_GITHUB_USER.github.io/REPO_NAME/`.
+**2. GitHub Pages**: push to `main`, then **Settings → Pages → Deploy from a branch → main / (root)**. The site is at `https://yaskanamori139-creator.github.io/White-Family-Hub/`.
 
 **3. First launch**: sign in, then add family members and lists on the setup screen. Workouts (Street Parking) appear for members named **Dad** or **Mom**.
 
@@ -41,7 +41,7 @@ The hub has no build step. `index.html` holds only the page markup and loads eve
 - `js/calendar.js`: overview and calendar.
 - `js/settings.js`: import, settings, Firebase sync, mass update, render view, quick links.
 - `js/workouts.js`: Street Parking workouts.
-- `js/input.js`: on-screen keyboard, icon rail, natural-language quick add, chore rotation.
+- `js/input.js`: on-screen keyboard, icon rail, phone tabs (bottom bar and + button), natural-language quick add, chore rotation.
 - `js/glance.js`: Glance idle screen (events, weather, saint of the day), meal plan to groceries, auto-update, saint of the day.
 - `js/groceries-meals.js`: groceries, meal plan and freezer meals.
 - `js/smart.js`: smart hub (brief, auto-roll, kid mode, rotation, dinner ideas, learned groceries, before-you-leave).

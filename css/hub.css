@@ -1232,3 +1232,23 @@ button.gl-chip { font-family: inherit; cursor: pointer; }
   .gl-saint-b { padding: 0 14px 8px; }
   .gl-fam { gap: 6px !important; }
 }
+
+/* ══════════ PHONE LAYOUT (Moss): bottom tabs and a thumb-reach add button ══════════ */
+.ptabs, .pfab { display: none; }
+@media (max-width: 768px) {
+  #app[style*="display: none"] ~ .ptabs, #app[style*="display:none"] ~ .ptabs, #app[style*="display: none"] ~ .pfab, #app[style*="display:none"] ~ .pfab { display: none !important; }
+  .ptabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5100; justify-content: space-around; align-items: flex-start; padding: 7px 4px calc(7px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.94); border-top: 1px solid var(--border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .ptab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; background: none; border: 0; color: var(--text3); font: 600 .66rem 'Inter', sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ptab svg { opacity: .75; }
+  .ptab.on { color: var(--accent); }
+  .ptab.on svg { opacity: 1; background: rgba(46,125,91,.14); border-radius: 12px; padding: 3px 12px; width: 48px; height: 28px; }
+  .pfab { display: flex; position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5100; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 2rem; line-height: 1; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(25,45,35,.3); cursor: pointer; }
+  .content, .glance { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
+  .toast-container { bottom: calc(146px + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
+  .topbar h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
+  .btn, .nav-btn, .member-btn, .list-btn { min-height: 44px; }
+  input, select, textarea { font-size: 16px !important; }
+  .modal { max-height: calc(100vh - 24px); overflow-y: auto; border-radius: 22px 22px 0 0; }
+  .modal-overlay { align-items: flex-end; }
+  body.vkb-active .ptabs, body.vkb-active .pfab, body:has(.modal-overlay.open) .ptabs, body:has(.modal-overlay.open) .pfab { display: none; }
+}
